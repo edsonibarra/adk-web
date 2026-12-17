@@ -27,6 +27,7 @@ import {MARKDOWN_COMPONENT} from '../markdown/markdown.component.interface';
 import {ChatPanelMessagesInjectionToken} from '../chat-panel/chat-panel.component.i18n';
 
 describe('ContentBubbleComponent', () => {
+  let fixture: ComponentFixture<ContentBubbleComponent>;
   let component: ContentBubbleComponent;
 
   beforeEach(async () => {
@@ -48,7 +49,7 @@ describe('ContentBubbleComponent', () => {
       ],
     }).compileComponents();
 
-    const fixture = TestBed.createComponent(ContentBubbleComponent);
+    fixture = TestBed.createComponent(ContentBubbleComponent);
     component = fixture.componentInstance;
   });
 
@@ -80,6 +81,30 @@ describe('ContentBubbleComponent', () => {
 
     it('should return an empty string for an empty data URL', () => {
       expect(component['getTextContent']('')).toBe('');
+    });
+  });
+
+  describe('renderedContent sanitization', () => {
+    it('should sanitize scripts, event handlers, and javascript: URLs while preserving safe HTML', () => {
+      component.uiEvent = {
+        event: {} as any,
+        role: 'bot',
+        renderedContent:
+          '<div><a href="https://example.com">Safe Link</a>' +
+          '<a href="javascript:alert(1)">Bad Link</a>' +
+          '<img src="x" onerror="alert(1)">' +
+          '<script>alert(1)</script></div>',
+      };
+      fixture.detectChanges();
+
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('script')).toBeNull();
+      const img = el.querySelector('img');
+      expect(img?.getAttribute('onerror')).toBeNull();
+      const links = el.querySelectorAll('a');
+      expect(links.length).toBe(2);
+      expect(links[0].getAttribute('href')).toBe('https://example.com');
+      expect(links[1].getAttribute('href')).not.toMatch(/^javascript:/i);
     });
   });
 });

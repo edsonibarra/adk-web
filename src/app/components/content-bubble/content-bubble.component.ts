@@ -25,7 +25,6 @@ import {CustomJsonViewerComponent} from '../custom-json-viewer/custom-json-viewe
 
 import {CodeExecutionItem, getStandaloneCodeResults, groupCodeExecutionRuns} from '../../core/models/CodeExecution';
 import {UiEvent} from '../../core/models/UiEvent';
-import {SAFE_VALUES_SERVICE} from '../../core/services/interfaces/safevalues';
 import {JsonTooltipDirective} from '../../directives/html-tooltip.directive';
 import {A2uiCanvasComponent} from '../a2ui-canvas/a2ui-canvas.component';
 import {MediaType} from '../artifact-tab/artifact-tab.component';
@@ -74,14 +73,9 @@ export class ContentBubbleComponent implements OnChanges {
   @Output() readonly openBase64InNewTab = new EventEmitter<{data: string, mimeType: string}>();
 
   protected readonly i18n = inject(ChatPanelMessagesInjectionToken);
-  protected readonly sanitizer = inject(SAFE_VALUES_SERVICE);
   readonly markdownComponent: Type<MarkdownComponentInterface> = inject(MARKDOWN_COMPONENT);
 
   readonly MediaType = MediaType;
-
-  renderGooglerSearch(content: string) {
-    return this.sanitizer.bypassSecurityTrustHtml(content);
-  }
 
   get rawMessageText(): string {
     const parts = this.uiEvent.event?.content?.parts;
